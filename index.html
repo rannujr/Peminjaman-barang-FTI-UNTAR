@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peminjaman Barang - FTI UNTAR</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #eae4ff 0%, #d6c2ff 40%, #c4a9ff 100%);
+  margin: 0;
+  padding: 20px;
+  color: #2d006a;
+  min-height: 100vh;
+  transition: background 0.4s ease;
+}
+
+h2 {
+  text-align: center;
+  color: #4b0082;
+  margin-bottom: 25px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 30px;
+  align-items: start;
+  animation: fadeIn 0.6s ease;
+}
+
+.form-container, .table-container {
+  background: linear-gradient(180deg, #f9f9fb 0%, #f2f2f5 100%);
+  padding: 28px 40px;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(75, 0, 130, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: slideUp 0.5s ease both;
+}
+
+.form-container:hover, .table-container:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(75, 0, 130, 0.18);
+}
+
+h3 {
+  margin-top: 0;
+  color: #4b0082;
+  margin-bottom: 15px;
+  border-left: 4px solid #6d28d9;
+  padding-left: 10px;
+}
+
+label {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+  display: block;
+  color: #3b006a;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cfc6e8;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  background-color: #fcfbfe;
+  color: #2d014f;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #7c3aed;
+  box-shadow: 0 0 6px rgba(124, 58, 237, 0.35);
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(90deg, #6d28d9, #4b0082);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 14px;
+  animation: fadeIn 0.8s ease;
+}
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e4dcfa;
+  text-align: left;
+}
+
+th {
+  background: linear-gradient(90deg, #6d28d9, #4b0082);
+  color: white;
+}
+
+tr {
+  animation: rowFade 0.4s ease both;
+}
+
+tr:hover {
+  background: rgba(109, 40, 217, 0.05);
+}
+
+.btn-hapus, .btn-kembali {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-hapus {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-kembali {
+  background: #10b981;
+  color: white;
+}
+
+.btn-hapus:hover, .btn-kembali:hover {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
+/* TOAST BARU - dengan efek slide dan ikon */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 9999;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  color: #fff;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(40px);
+  animation: toastSlide 0.5s forwards;
+}
+
+.toast.success {
+  background: linear-gradient(90deg, #22c55e, #15803d);
+}
+
+.toast.error {
+  background: linear-gradient(90deg, #ef4444, #b91c1c);
+}
+
+.toast.info {
+  background: linear-gradient(90deg, #6d28d9, #4b0082);
+}
+
+.toast-icon {
+  font-size: 18px;
+}
+
+/* Animasi */
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rowFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 920px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
+</style>
+</head>
+<body>
+
+<h2>Peminjaman Barang - FTI UNTAR</h2>
+
+<div class="container">
+  <div class="form-container">
+    <h3>Form Input</h3>
+    <form id="formPeminjaman">
+      <label>Nama Peminjam</label>
+      <input type="text" id="nama" required>
+
+      <label>Nomor Identitas</label>
+      <input type="text" id="identitas" required>
+
+      <label>Nomor Telepon</label>
+      <input type="text" id="telepon" required>
+
+      <label>Nama Barang</label>
+      <input type="text" id="barang" required>
+
+      <label>Jumlah Barang</label>
+      <input type="number" id="jumlah" required>
+
+      <label>Tanggal</label>
+      <input type="date" id="tanggal" required>
+
+      <label>Tujuan</label>
+      <select id="tujuan" required>
+        <option value="">-- Pilih Tujuan --</option>
+        <option value="Meminjam">Meminjam Barang</option>
+        <option value="Mengembalikan">Mengembalikan Barang</option>
+      </select>
+
+      <button type="submit">Simpan</button>
+    </form>
+  </div>
+
+  <div class="table-container">
+    <h3>Data Peminjaman</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>No Identitas</th>
+          <th>No Telepon</th>
+          <th>Barang</th>
+          <th>Jumlah</th>
+          <th>Tgl Pinjam</th>
+          <th>Tgl Kembali</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="dataTable">
+        <tr><td colspan="9" style="text-align:center;">Belum ada data</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast-container" id="toastWrap"></div>
+
+<script>
+const KEY = "peminjaman_data_v5";
+const form = document.getElementById("formPeminjaman");
+const table = document.getElementById("dataTable");
+const toastWrap = document.getElementById("toastWrap");
+
+function showToast(msg, color="#7c3aed") {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.style.background = color;
+  t.textContent = msg;
+  toastWrap.appendChild(t);
+  setTimeout(()=>t.classList.add("show"), 10);
+  setTimeout(()=>{ t.classList.remove("show"); setTimeout(()=>t.remove(),400); }, 3000);
+}
+
+function loadData() { return JSON.parse(localStorage.getItem(KEY)) || []; }
+function saveData(data) { localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function renderTable() {
+  const data = loadData();
+  table.innerHTML = "";
+  if (data.length === 0) {
+    table.innerHTML = '<tr><td colspan="9" style="text-align:center;">Belum ada data</td></tr>';
+    return;
+  }
+  data.forEach(d => {
+    table.innerHTML += `
+      <tr>
+        <td>${d.nama}</td>
+        <td>${d.identitas}</td>
+        <td>${d.telepon}</td>
+        <td>${d.barang}</td>
+        <td>${d.jumlah}</td>
+        <td>${d.tanggalPinjam || "-"}</td>
+        <td>${d.tanggalKembali || "-"}</td>
+        <td>${d.status}</td>
+        <td>
+          ${d.status === "Dipinjam" ?
+            `<button class="btn-kembali" onclick="isiForm('${d.id}')">Kembalikan</button>` : ""}
+          <button class="btn-hapus" onclick="hapusData('${d.id}')">Hapus</button>
+        </td>
+      </tr>`;
+  });
+}
+
+function isiForm(id) {
+  const data = loadData();
+  const item = data.find(x => x.id === id);
+  if (!item) return showToast("Data tidak ditemukan!", "#ef4444");
+
+  document.getElementById("nama").value = item.nama;
+  document.getElementById("identitas").value = item.identitas;
+  document.getElementById("telepon").value = item.telepon;
+  document.getElementById("barang").value = item.barang;
+  document.getElementById("jumlah").value = item.jumlah;
+  document.getElementById("tanggal").value = "";
+  document.getElementById("tujuan").value = "Mengembalikan";
+  form.dataset.editId = id;
+
+  showToast("Form otomatis terisi, isi tanggal lalu klik Simpan.", "#10b981");
+}
+
+function hapusData(id) {
+  if (!confirm("Yakin ingin menghapus data ini?")) return;
+  let data = loadData().filter(d => d.id !== id);
+  saveData(data);
+  renderTable();
+  showToast("Data berhasil dihapus!", "#ef4444");
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const nama = namaInput.value.trim();
+  const identitas = identitasInput.value.trim();
+  const telepon = teleponInput.value.trim();
+  const barang = barangInput.value.trim();
+  const jumlah = jumlahInput.value.trim();
+  const tanggal = tanggalInput.value;
+  const tujuan = tujuanInput.value;
+
+  if (!nama || !identitas || !telepon || !barang || !jumlah || !tanggal || !tujuan) {
+    showToast("Lengkapi semua field!", "#ef4444"); return;
+  }
+
+  let data = loadData();
+
+  if (tujuan === "Meminjam") {
+    data.push({ id: Date.now().toString(), nama, identitas, telepon, barang, jumlah,
+      tanggalPinjam: tanggal, tanggalKembali: "", status: "Dipinjam" });
+    showToast("Data peminjaman berhasil disimpan!", "#10b981");
+  } else {
+    const idEdit = form.dataset.editId;
+    const item = idEdit ? data.find(d => d.id === idEdit) :
+      data.find(d => d.nama.toLowerCase() === nama.toLowerCase() && d.barang.toLowerCase() === barang.toLowerCase() && d.status === "Dipinjam");
+
+    if (!item) return showToast("Data peminjaman tidak ditemukan!", "#ef4444");
+    item.status = "Dikembalikan";
+    item.tanggalKembali = tanggal;
+    delete form.dataset.editId;
+    showToast("Barang berhasil dikembalikan!", "#10b981");
+  }
+
+  saveData(data);
+  renderTable();
+  form.reset();
+});
+
+const namaInput = document.getElementById("nama");
+const identitasInput = document.getElementById("identitas");
+const teleponInput = document.getElementById("telepon");
+const barangInput = document.getElementById("barang");
+const jumlahInput = document.getElementById("jumlah");
+const tanggalInput = document.getElementById("tanggal");
+const tujuanInput = document.getElementById("tujuan");
+
+renderTable();
+</script>
+</body>
+</html>
